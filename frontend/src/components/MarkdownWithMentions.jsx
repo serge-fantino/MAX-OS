@@ -190,8 +190,12 @@ export default function MarkdownWithMentions({ content, onOpenDetail }) {
       const icon = getIcon(type)
       const color = getColor(type)
       
+      // Échapper les guillemets dans les attributs HTML
+      const escapedLabel = label.replace(/"/g, '&quot;')
+      const escapedTitle = `Ouvrir ${type}: ${label}`.replace(/"/g, '&quot;')
+      
       // Créer un bouton HTML directement
-      return `<button class="mention-button inline-flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 transition-colors text-sm font-medium cursor-pointer" style="color: ${color}" title="Ouvrir ${type}: ${label}" data-mention-type="${type}" data-mention-id="${id}" data-mention-label="${label}"><span>${icon}</span> ${label}</button>`
+      return `<button class="mention-button inline-flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 transition-colors text-sm font-medium cursor-pointer" style="color: ${color}" title="${escapedTitle}" data-mention-type="${type}" data-mention-id="${id}" data-mention-label="${escapedLabel}"><span>${icon}</span> ${label}</button>`
     })
   }
 
