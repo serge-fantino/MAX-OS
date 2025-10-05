@@ -83,7 +83,9 @@ class WeaviateClient:
                     timeout=10.0
                 )
                 response.raise_for_status()
-                return response.json()
+                task = response.json()
+                # Le backend retourne l'objet tâche directement
+                return {"success": True, "task": task}
         except httpx.HTTPError as e:
             return {"success": False, "error": f"HTTP Error: {e}"}
         except Exception as e:
@@ -176,7 +178,9 @@ class WeaviateClient:
                     timeout=10.0
                 )
                 response.raise_for_status()
-                return response.json()
+                event = response.json()
+                # Le backend retourne l'objet événement directement
+                return {"success": True, "event": event}
         except httpx.HTTPError as e:
             return {"success": False, "error": f"HTTP Error: {e}"}
         except Exception as e:
@@ -269,7 +273,9 @@ class WeaviateClient:
                     timeout=10.0
                 )
                 response.raise_for_status()
-                return response.json()
+                project = response.json()
+                # Le backend retourne l'objet projet directement
+                return {"success": True, "project": project}
         except httpx.HTTPError as e:
             return {"success": False, "error": f"HTTP Error: {e}"}
         except Exception as e:
@@ -362,7 +368,9 @@ class WeaviateClient:
                     timeout=10.0
                 )
                 response.raise_for_status()
-                return response.json()
+                person = response.json()
+                # Le backend retourne l'objet personne directement
+                return {"success": True, "person": person}
         except httpx.HTTPError as e:
             return {"success": False, "error": f"HTTP Error: {e}"}
         except Exception as e:
@@ -455,7 +463,9 @@ class WeaviateClient:
                     timeout=10.0
                 )
                 response.raise_for_status()
-                return response.json()
+                location = response.json()
+                # Le backend retourne l'objet lieu directement
+                return {"success": True, "location": location}
         except httpx.HTTPError as e:
             return {"success": False, "error": f"HTTP Error: {e}"}
         except Exception as e:
