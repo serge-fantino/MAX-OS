@@ -146,6 +146,15 @@ class LocationCreateRequest(BaseModel):
     country: Optional[str] = None
     is_favorite: bool = False
     notes: Optional[str] = None
+
+class EventCreateRequest(BaseModel):
+    title: str
+    description: Optional[str] = None
+    start_date: Optional[str] = None
+    duration: int = 60
+    location: Optional[str] = None
+    project_id: Optional[str] = None
+    person_ids: Optional[List[str]] = None
     tags: Optional[List[str]] = []
 
 
@@ -536,6 +545,32 @@ async def create_location(request: LocationCreateRequest):
         )
         location = weaviate_client.get_location_by_id(location_id)
         return location
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/events")
+async def create_event(request: EventCreateRequest):
+    """Crée un nouvel événement"""
+    try:
+        from backend.utils.date_parser import DateParser
+        date_parser = DateParser()
+        
+        start_date = None
+        if request.start_date:
+            start_date = date_parser.parse(request.start_date)
+        
+        event_id = weaviate_client.create_event(
+            title=request.title,
+            description=request.description,
+            start_date=start_date,
+            duration=request.duration,
+            location=request.location,
+            project_id=request.project_id,
+            person_ids=request.person_ids,
+            tags=request.tags
+        )
+        event = weaviate_client.get_event_by_id(event_id)
+        return event
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

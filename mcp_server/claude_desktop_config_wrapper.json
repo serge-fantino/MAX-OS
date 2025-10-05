@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "weaviate-assistant": {
+      "command": "/Users/serge.fantino/KMSF/weaviate/mcp_server/run_mcp.sh",
+      "args": [],
+      "env": {
+        "WEAVIATE_URL": "http://localhost:8000",
+        "WEAVIATE_API_KEY": "",
+        "LOG_LEVEL": "INFO"
+      }
+    }
+  }
+}
