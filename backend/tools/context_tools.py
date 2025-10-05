@@ -21,6 +21,7 @@ class ContextTools:
         """
         self.weaviate = weaviate_client
         self.context_task_ids: List[str] = []  # IDs des tâches à afficher
+        self.context_reason: str = ""  # Raison du contexte actuel
     
     @staticmethod
     def get_tool_definitions() -> List[Dict[str, Any]]:
@@ -107,6 +108,7 @@ class ContextTools:
             
             # Mettre à jour le contexte
             self.context_task_ids = task_ids
+            self.context_reason = reason  # Stocker la raison
             
             logger.info(f"Contexte mis à jour: {len(task_ids)} tâches ({reason})")
             
@@ -143,7 +145,17 @@ class ContextTools:
         
         return tasks
     
+    def get_context_reason(self) -> str:
+        """
+        Récupère la raison du contexte actuel
+        
+        Returns:
+            Raison du contexte (ex: "tâches du jour")
+        """
+        return self.context_reason
+    
     def clear_context(self):
         """Efface le contexte"""
         self.context_task_ids = []
+        self.context_reason = ""
 

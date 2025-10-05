@@ -10,6 +10,7 @@ function App() {
   const [tasks, setTasks] = useState([])
   const [events, setEvents] = useState([])
   const [contextFilter, setContextFilter] = useState(null)
+  const [contextReason, setContextReason] = useState('') // Raison du contexte (ex: "tâches du jour")
   const [contextReferences, setContextReferences] = useState([]) // Références contextuelles pour Claude
   const [debugOpen, setDebugOpen] = useState(false)
   const [debugLogs, setDebugLogs] = useState([])
@@ -42,6 +43,11 @@ function App() {
     // Mettre à jour les événements
     if (responseData.events) {
       setEvents(responseData.events)
+    }
+    
+    // Capturer la raison du contexte
+    if (responseData.context_reason !== undefined) {
+      setContextReason(responseData.context_reason)
     }
     
     // Capturer les logs de debug
@@ -172,6 +178,7 @@ function App() {
             onDebugLog={addDebugLog}
             contextReferences={contextReferences}
             onRemoveReference={handleRemoveReference}
+            onOpenDetail={handleOpenDetail}
           />
         </div>
 
@@ -181,6 +188,7 @@ function App() {
             tasks={tasks}
             events={events}
             filter={contextFilter}
+            contextReason={contextReason}
             onTasksChange={setTasks}
             onEventsChange={setEvents}
             onFilterChange={handleContextClick}

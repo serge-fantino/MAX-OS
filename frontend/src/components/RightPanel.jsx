@@ -5,7 +5,7 @@ import EventsPanel from './EventsPanel'
 import MapPanel from './MapPanel'
 import ObjectsPanel from './ObjectsPanel'
 
-export default function RightPanel({ tasks, events, filter, onTasksChange, onEventsChange, onFilterChange, onAddReference, onOpenDetail }) {
+export default function RightPanel({ tasks, events, filter, contextReason, onTasksChange, onEventsChange, onFilterChange, onAddReference, onOpenDetail }) {
   const [activeTab, setActiveTab] = useState('tasks') // 'tasks', 'events', 'map', 'objects'
 
   const tabs = [
@@ -46,6 +46,7 @@ export default function RightPanel({ tasks, events, filter, onTasksChange, onEve
           <TasksPanel 
             tasks={tasks} 
             filter={filter}
+            contextReason={contextReason}
             onTasksChange={onTasksChange}
             onAddReference={onAddReference}
             onOpenDetail={onOpenDetail}

@@ -252,6 +252,7 @@ async def chat(request: ChatRequest):
         debug.add_log('info', '📋 Récupération des tâches du contexte...')
         tasks_context = context_tools.get_context_tasks()
         task_ids = context_tools.context_task_ids
+        context_reason = context_tools.get_context_reason()
         debug.add_log('info', f'{len(tasks_context)} tâches dans le contexte: {task_ids}')
         
         # Extraire les tools utilisés
@@ -262,6 +263,7 @@ async def chat(request: ChatRequest):
             "tasks": tasks_context,  # Tâches définies par Claude
             "events": [],  # TODO: Implémenter set_context_events
             "task_ids": task_ids,  # IDs des tâches du contexte
+            "context_reason": context_reason,  # Raison du contexte (ex: "tâches du jour")
             "tools_used": tools_used,
             "saved": True,
             "debug": debug.to_dict()

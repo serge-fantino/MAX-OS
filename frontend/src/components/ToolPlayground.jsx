@@ -15,12 +15,45 @@ export default function ToolPlayground() {
   const [copied, setCopied] = useState(false)
 
   const tools = [
-    { id: 'update_task', label: 'Update Task', endpoint: '/api/tasks/{task_id}', method: 'PATCH' },
-    { id: 'create_task', label: 'Create Task', endpoint: '/api/tasks', method: 'POST' },
-    { id: 'get_task', label: 'Get Task', endpoint: '/api/tasks/{task_id}', method: 'GET' },
-    { id: 'update_event', label: 'Update Event', endpoint: '/api/events/{event_id}', method: 'PATCH' },
-    { id: 'create_project', label: 'Create Project', endpoint: '/api/projects', method: 'POST' },
-    { id: 'create_person', label: 'Create Person', endpoint: '/api/people', method: 'POST' },
+    // Tasks
+    { id: 'create_task', label: 'Create Task', endpoint: '/api/tasks', method: 'POST', category: 'Tasks' },
+    { id: 'get_task', label: 'Get Task', endpoint: '/api/tasks/{task_id}', method: 'GET', category: 'Tasks' },
+    { id: 'update_task', label: 'Update Task', endpoint: '/api/tasks/{task_id}', method: 'PATCH', category: 'Tasks' },
+    { id: 'delete_task', label: 'Delete Task', endpoint: '/api/tasks/{task_id}', method: 'DELETE', category: 'Tasks' },
+    { id: 'search_tasks', label: 'Search Tasks', endpoint: '/api/tasks', method: 'GET', category: 'Tasks' },
+    
+    // Events
+    { id: 'get_event', label: 'Get Event', endpoint: '/api/events/{event_id}', method: 'GET', category: 'Events' },
+    { id: 'update_event', label: 'Update Event', endpoint: '/api/events/{event_id}', method: 'PATCH', category: 'Events' },
+    { id: 'delete_event', label: 'Delete Event', endpoint: '/api/events/{event_id}', method: 'DELETE', category: 'Events' },
+    { id: 'search_events', label: 'Search Events', endpoint: '/api/events', method: 'GET', category: 'Events' },
+    
+    // Projects
+    { id: 'create_project', label: 'Create Project', endpoint: '/api/projects', method: 'POST', category: 'Projects' },
+    { id: 'get_project', label: 'Get Project', endpoint: '/api/projects/{project_id}', method: 'GET', category: 'Projects' },
+    { id: 'update_project', label: 'Update Project', endpoint: '/api/projects/{project_id}', method: 'PATCH', category: 'Projects' },
+    { id: 'delete_project', label: 'Delete Project', endpoint: '/api/projects/{project_id}', method: 'DELETE', category: 'Projects' },
+    { id: 'search_projects', label: 'Search Projects', endpoint: '/api/projects', method: 'GET', category: 'Projects' },
+    
+    // People
+    { id: 'create_person', label: 'Create Person', endpoint: '/api/people', method: 'POST', category: 'People' },
+    { id: 'get_person', label: 'Get Person', endpoint: '/api/people/{person_id}', method: 'GET', category: 'People' },
+    { id: 'update_person', label: 'Update Person', endpoint: '/api/people/{person_id}', method: 'PATCH', category: 'People' },
+    { id: 'delete_person', label: 'Delete Person', endpoint: '/api/people/{person_id}', method: 'DELETE', category: 'People' },
+    { id: 'search_people', label: 'Search People', endpoint: '/api/people', method: 'GET', category: 'People' },
+    
+    // Locations
+    { id: 'create_location', label: 'Create Location', endpoint: '/api/locations', method: 'POST', category: 'Locations' },
+    { id: 'get_location', label: 'Get Location', endpoint: '/api/locations/{location_id}', method: 'GET', category: 'Locations' },
+    { id: 'update_location', label: 'Update Location', endpoint: '/api/locations/{location_id}', method: 'PATCH', category: 'Locations' },
+    { id: 'delete_location', label: 'Delete Location', endpoint: '/api/locations/{location_id}', method: 'DELETE', category: 'Locations' },
+    { id: 'search_locations', label: 'Search Locations', endpoint: '/api/locations', method: 'GET', category: 'Locations' },
+    
+    // Conversations
+    { id: 'get_conversations', label: 'Get Conversations', endpoint: '/api/conversations', method: 'GET', category: 'Conversations' },
+    
+    // Context
+    { id: 'set_context_tasks', label: 'Set Context Tasks', endpoint: '/api/chat', method: 'POST', category: 'Context' },
   ]
 
   const handleExecute = async () => {
@@ -40,6 +73,33 @@ export default function ToolPlayground() {
       } else if (url.includes('{event_id}')) {
         url = url.replace('{event_id}', parsedParams.event_id)
         data = parsedParams.updates || parsedParams
+      } else if (url.includes('{project_id}')) {
+        url = url.replace('{project_id}', parsedParams.project_id)
+        data = parsedParams.updates || parsedParams
+      } else if (url.includes('{person_id}')) {
+        url = url.replace('{person_id}', parsedParams.person_id)
+        data = parsedParams.updates || parsedParams
+      } else if (url.includes('{location_id}')) {
+        url = url.replace('{location_id}', parsedParams.location_id)
+        data = parsedParams.updates || parsedParams
+      }
+      
+      // Pour les requêtes GET avec paramètres de recherche
+      if (tool.method === 'GET' && tool.id.includes('search')) {
+        const queryParams = new URLSearchParams()
+        Object.keys(parsedParams).forEach(key => {
+          if (parsedParams[key] !== null && parsedParams[key] !== undefined && parsedParams[key] !== '') {
+            if (Array.isArray(parsedParams[key])) {
+              queryParams.append(key, parsedParams[key].join(','))
+            } else {
+              queryParams.append(key, parsedParams[key])
+            }
+          }
+        })
+        if (queryParams.toString()) {
+          url += '?' + queryParams.toString()
+        }
+        data = null
       }
       
       let response
@@ -51,6 +111,8 @@ export default function ToolPlayground() {
         response = await axios.post(url, data)
       } else if (tool.method === 'PATCH') {
         response = await axios.patch(url, data)
+      } else if (tool.method === 'DELETE') {
+        response = await axios.delete(url)
       }
       
       const endTime = Date.now()
@@ -79,43 +141,183 @@ export default function ToolPlayground() {
   }
 
   const examples = {
-    update_task: `{
-  "task_id": "YOUR_TASK_ID",
-  "updates": {
-    "person_ids": ["PERSON_ID_1"],
-    "project_id": "PROJECT_ID",
-    "location_id": "LOCATION_ID"
-  }
-}`,
+    // Tasks
     create_task: `{
-  "title": "Test task",
-  "description": "Description",
+  "title": "Nouvelle tâche",
+  "description": "Description de la tâche",
   "priority": "normal",
   "status": "todo",
   "person_ids": ["PERSON_ID"],
-  "project_id": "PROJECT_ID"
+  "project_id": "PROJECT_ID",
+  "location_id": "LOCATION_ID",
+  "tags": ["tag1", "tag2"]
 }`,
     get_task: `{
   "task_id": "YOUR_TASK_ID"
 }`,
-    create_project: `{
-  "name": "Test Project",
-  "description": "A test project",
-  "status": "active"
+    update_task: `{
+  "task_id": "YOUR_TASK_ID",
+  "updates": {
+    "title": "Titre modifié",
+    "status": "done",
+    "person_ids": ["PERSON_ID_1", "PERSON_ID_2"],
+    "project_id": "PROJECT_ID",
+    "location_id": "LOCATION_ID"
+  }
 }`,
+    delete_task: `{
+  "task_id": "YOUR_TASK_ID"
+}`,
+    search_tasks: `{
+  "query": "recherche",
+  "status": "todo",
+  "priority": "high",
+  "project_id": "PROJECT_ID",
+  "person_id": "PERSON_ID",
+  "location_id": "LOCATION_ID",
+  "limit": 50
+}`,
+
+    // Events
+    get_event: `{
+  "event_id": "YOUR_EVENT_ID"
+}`,
+    update_event: `{
+  "event_id": "YOUR_EVENT_ID",
+  "updates": {
+    "title": "Événement modifié",
+    "status": "confirmed",
+    "participants": ["PERSON_ID_1", "PERSON_ID_2"],
+    "project_id": "PROJECT_ID",
+    "location_id": "LOCATION_ID"
+  }
+}`,
+    delete_event: `{
+  "event_id": "YOUR_EVENT_ID"
+}`,
+    search_events: `{
+  "query": "meeting",
+  "event_type": "meeting",
+  "status": "confirmed",
+  "start_date_from": "2025-01-01T00:00:00Z",
+  "start_date_to": "2025-12-31T23:59:59Z",
+  "project_id": "PROJECT_ID",
+  "location_id": "LOCATION_ID",
+  "limit": 50
+}`,
+
+    // Projects
+    create_project: `{
+  "name": "Nouveau projet",
+  "description": "Description du projet",
+  "status": "active",
+  "start_date": "2025-01-01",
+  "end_date": "2025-12-31",
+  "tags": ["tag1", "tag2"]
+}`,
+    get_project: `{
+  "project_id": "YOUR_PROJECT_ID"
+}`,
+    update_project: `{
+  "project_id": "YOUR_PROJECT_ID",
+  "updates": {
+    "name": "Projet modifié",
+    "status": "completed",
+    "description": "Nouvelle description"
+  }
+}`,
+    delete_project: `{
+  "project_id": "YOUR_PROJECT_ID"
+}`,
+    search_projects: `{
+  "status": "active",
+  "limit": 50
+}`,
+
+    // People
     create_person: `{
   "name": "John Doe",
   "email": "john@example.com",
-  "role": "Developer"
+  "phone": "+33123456789",
+  "role": "Developer",
+  "company": "Acme Corp",
+  "notes": "Notes sur la personne",
+  "tags": ["dev", "frontend"]
+}`,
+    get_person: `{
+  "person_id": "YOUR_PERSON_ID"
+}`,
+    update_person: `{
+  "person_id": "YOUR_PERSON_ID",
+  "updates": {
+    "name": "John Smith",
+    "email": "john.smith@example.com",
+    "role": "Senior Developer"
+  }
+}`,
+    delete_person: `{
+  "person_id": "YOUR_PERSON_ID"
+}`,
+    search_people: `{
+  "limit": 50
+}`,
+
+    // Locations
+    create_location: `{
+  "name": "Bureau Paris",
+  "address": "123 Rue de la Paix",
+  "city": "Paris",
+  "country": "France",
+  "is_favorite": true,
+  "notes": "Bureau principal",
+  "tags": ["bureau", "paris"]
+}`,
+    get_location: `{
+  "location_id": "YOUR_LOCATION_ID"
+}`,
+    update_location: `{
+  "location_id": "YOUR_LOCATION_ID",
+  "updates": {
+    "name": "Bureau Paris Centre",
+    "is_favorite": false
+  }
+}`,
+    delete_location: `{
+  "location_id": "YOUR_LOCATION_ID"
+}`,
+    search_locations: `{
+  "is_favorite": true,
+  "limit": 50
+}`,
+
+    // Conversations
+    get_conversations: `{
+  "limit": 20
+}`,
+
+    // Context
+    set_context_tasks: `{
+  "message": "set_context_tasks",
+  "context": "",
+  "references": []
 }`
   }
+
+  // Grouper les outils par catégorie
+  const toolsByCategory = tools.reduce((acc, tool) => {
+    if (!acc[tool.category]) {
+      acc[tool.category] = []
+    }
+    acc[tool.category].push(tool)
+    return acc
+  }, {})
 
   return (
     <div className="h-full flex flex-col bg-gray-50">
       {/* Header */}
       <div className="p-4 bg-white border-b border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900">🔧 Tool Playground</h2>
-        <p className="text-sm text-gray-500 mt-1">Testez les outils directement sans passer par le LLM</p>
+        <p className="text-sm text-gray-500 mt-1">Testez toutes les opérations API directement</p>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -131,10 +333,14 @@ export default function ToolPlayground() {
             }}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            {tools.map(tool => (
-              <option key={tool.id} value={tool.id}>
-                {tool.method} {tool.endpoint} - {tool.label}
-              </option>
+            {Object.entries(toolsByCategory).map(([category, categoryTools]) => (
+              <optgroup key={category} label={category}>
+                {categoryTools.map(tool => (
+                  <option key={tool.id} value={tool.id}>
+                    {tool.method} {tool.endpoint} - {tool.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
@@ -183,7 +389,7 @@ export default function ToolPlayground() {
               </button>
             </div>
             
-            <pre className="bg-white p-3 rounded border border-gray-200 overflow-x-auto text-xs">
+            <pre className="bg-white p-3 rounded border border-gray-200 overflow-x-auto text-xs max-h-48">
               {JSON.stringify(result.data || result.error, null, 2)}
             </pre>
           </div>

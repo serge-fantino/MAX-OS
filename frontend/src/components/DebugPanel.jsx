@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { Bug, X, Trash2, Download } from 'lucide-react'
+import { Bug, X, Trash2, Download, Maximize2, Minimize2 } from 'lucide-react'
 import ToolPlayground from './ToolPlayground'
 
 export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiExchanges = [] }) {
   const [activeTab, setActiveTab] = useState('playground') // 'playground', 'tools', 'logs', ou 'api'
   const [selectedExchange, setSelectedExchange] = useState(null)
+  const [isZoomed, setIsZoomed] = useState(false)
   const logsEndRef = useRef(null)
 
   const scrollToBottom = () => {
@@ -45,7 +46,7 @@ export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiE
   if (!isOpen) return null
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-300 shadow-2xl z-50">
+    <div className={`${isZoomed ? 'fixed inset-0 z-50' : 'fixed bottom-0 left-0 right-0'} bg-white border-t-2 border-gray-300 shadow-2xl`}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2 bg-gray-900 text-white">
         <div className="flex items-center gap-3">
@@ -99,6 +100,13 @@ export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiE
 
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsZoomed(!isZoomed)}
+            className="p-2 hover:bg-gray-800 rounded transition"
+            title={isZoomed ? 'Réduire' : 'Agrandir'}
+          >
+            {isZoomed ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+          <button
             onClick={handleClear}
             className="p-2 hover:bg-gray-800 rounded transition"
             title="Effacer"
@@ -123,7 +131,7 @@ export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiE
       </div>
 
       {/* Content */}
-      <div className="h-64 overflow-y-auto bg-gray-50 font-mono text-xs">
+      <div className={`${isZoomed ? 'h-[calc(100vh-80px)]' : 'h-64'} overflow-y-auto bg-gray-50 font-mono text-xs`}>
         {activeTab === 'playground' && (
           <ToolPlayground />
         )}

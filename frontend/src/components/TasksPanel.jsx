@@ -3,7 +3,7 @@ import { Sparkles, Search, Filter } from 'lucide-react'
 import axios from 'axios'
 import TaskCard from './TaskCard'
 
-export default function TasksPanel({ tasks, filter, onTasksChange, onAddReference, onOpenDetail }) {
+export default function TasksPanel({ tasks, filter, contextReason, onTasksChange, onAddReference, onOpenDetail }) {
   const [mode, setMode] = useState('interactive') // 'interactive' or 'search'
   const [allTasks, setAllTasks] = useState([])
   const [searchedTasks, setSearchedTasks] = useState([])
@@ -172,7 +172,7 @@ export default function TasksPanel({ tasks, filter, onTasksChange, onAddReferenc
         {/* Description selon le mode */}
         {mode === 'interactive' ? (
           <p className="text-xs text-gray-500">
-            Les tâches mentionnées dans la conversation apparaissent ici
+            {contextReason || 'Les tâches mentionnées dans la conversation apparaissent ici'}
           </p>
         ) : (
           <>

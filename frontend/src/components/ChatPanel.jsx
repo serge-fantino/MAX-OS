@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { Send, Loader2 } from 'lucide-react'
 import axios from 'axios'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import ContextReferences from './ContextReferences'
+import MarkdownWithMentions from './MarkdownWithMentions'
 
-export default function ChatPanel({ onUpdate, onDebugLog, contextReferences, onRemoveReference }) {
+export default function ChatPanel({ onUpdate, onDebugLog, contextReferences, onRemoveReference, onOpenDetail }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -168,11 +167,10 @@ export default function ChatPanel({ onUpdate, onDebugLog, contextReferences, onR
                 {msg.role === 'user' ? (
                   <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                 ) : (
-                  <div className="text-sm prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {msg.content}
-                    </ReactMarkdown>
-                  </div>
+                  <MarkdownWithMentions 
+                    content={msg.content} 
+                    onOpenDetail={onOpenDetail}
+                  />
                 )}
                 
                 {/* Tools utilisés */}
