@@ -9,7 +9,7 @@ export default function TasksPanel({ tasks, filter, contextReason, onTasksChange
   const [searchedTasks, setSearchedTasks] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all') // 'all', 'todo', 'done'
+  const [statusFilter, setStatusFilter] = useState('all') // 'all', 'todo', 'in_progress', 'done'
   const [priorityFilter, setPriorityFilter] = useState('all') // 'all', 'urgent', 'high', 'normal', 'low'
 
   useEffect(() => {
@@ -197,6 +197,7 @@ export default function TasksPanel({ tasks, filter, contextReason, onTasksChange
               >
                 <option value="all">Tous les status</option>
                 <option value="todo">À faire</option>
+                <option value="in_progress">En cours</option>
                 <option value="done">Terminé</option>
               </select>
 

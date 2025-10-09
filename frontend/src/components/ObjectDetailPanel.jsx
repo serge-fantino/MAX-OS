@@ -339,7 +339,7 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
         return [
           { key: 'title', label: 'Titre', type: 'text', required: true },
           { key: 'description', label: 'Description', type: 'textarea' },
-          { key: 'status', label: 'Status', type: 'select', options: ['todo', 'done'] },
+          { key: 'status', label: 'Status', type: 'select', options: ['todo', 'in_progress', 'done'] },
           { key: 'priority', label: 'Priorité', type: 'select', options: ['low', 'normal', 'high', 'urgent'] },
           { key: 'due_date', label: 'Date d\'échéance', type: 'datetime' },
           

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, MapPin, Users, Folder, X, Link2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X } from 'lucide-react'
+import EventCard from './EventCard'
 import axios from 'axios'
 
 export default function EventsPanel({ events, filter, onEventsChange, onFilterChange, onAddReference, onOpenDetail }) {
@@ -21,14 +22,6 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
       weekday: 'long',
       day: 'numeric',
       month: 'long'
-    })
-  }
-
-  // Formater l'heure
-  function formatTime(date) {
-    return new Date(date).toLocaleTimeString('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit'
     })
   }
 
@@ -141,24 +134,6 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
   const isCurrentWeek = 
     getWeekStart(new Date()).toDateString() === currentWeekStart.toDateString()
 
-  // Couleurs par type d'événement
-  function getEventColor(eventType) {
-    switch (eventType) {
-      case 'meeting':
-        return 'bg-blue-100 border-blue-300 text-blue-900'
-      case 'rdv':
-        return 'bg-purple-100 border-purple-300 text-purple-900'
-      case 'conference':
-        return 'bg-green-100 border-green-300 text-green-900'
-      case 'call':
-        return 'bg-yellow-100 border-yellow-300 text-yellow-900'
-      case 'formation':
-        return 'bg-pink-100 border-pink-300 text-pink-900'
-      default:
-        return 'bg-gray-100 border-gray-300 text-gray-900'
-    }
-  }
-
   return (
     <div className="h-full flex flex-col">
       {/* Header avec navigation */}
@@ -258,124 +233,23 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
                 ) : (
                   <div className="space-y-2 pl-2">
                     {dayEvents.map(event => (
-                      <div
+                      <EventCard
                         key={event.id}
-                        onDoubleClick={() => onOpenDetail?.('event', event.id)}
-                        className={`p-3 rounded-lg border-l-4 ${getEventColor(event.event_type)} relative group cursor-pointer`}
-                        title="Double-click pour voir les détails"
-                      >
-                        {/* Boutons d'action (apparaissent au hover) */}
-                        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {onAddReference && (
-                            <button
-                              onClick={() => onAddReference({
-                                type: 'event',
-                                id: event.id,
-                                label: event.title,
-                                data: event
-                              })}
-                              className="bg-white rounded-full p-1.5 hover:bg-blue-50 shadow-sm transition"
-                              title="Ajouter au contexte de conversation"
-                            >
-                              <Link2 className="w-3.5 h-3.5 text-blue-600" />
-                            </button>
-                          )}
-                          <button
-                            onClick={async () => {
-                              if (!confirm('Supprimer cet événement ?')) return
-                              try {
-                                await axios.delete(`/api/events/${event.id}`)
-                                loadWeekEvents()
-                              } catch (error) {
-                                console.error('Erreur suppression événement:', error)
-                                alert('Erreur lors de la suppression')
-                              }
-                            }}
-                            className="bg-white rounded-full p-1.5 hover:bg-red-50 shadow-sm transition"
-                            title="Supprimer"
-                          >
-                            <X className="w-3.5 h-3.5 text-red-600" />
-                          </button>
-                        </div>
-                        
-                        {/* Titre et heure */}
-                        <div className="flex items-start justify-between gap-2 mb-1 pr-8">
-                          <h4 className="font-medium text-sm flex-1">
-                            {event.title}
-                          </h4>
-                          <span className="text-xs font-mono bg-white px-2 py-0.5 rounded">
-                            {formatTime(event.start_date)}
-                          </span>
-                        </div>
-
-                        {/* Détails */}
-                        <div className="space-y-1">
-                          {/* Durée */}
-                          <div className="flex items-center gap-1 text-xs">
-                            <Clock className="w-3 h-3" />
-                            <span>{event.duration_minutes} min</span>
-                            <span className="text-gray-400">•</span>
-                            <span>{formatTime(event.end_date)}</span>
-                          </div>
-
-                          {/* Lieu */}
-                          {event.location && (
-                            <div className="flex items-center gap-1 text-xs">
-                              <MapPin className="w-3 h-3" />
-                              <span>{event.location}</span>
-                            </div>
-                          )}
-
-                          {/* Participants */}
-                          {event.person_ids && event.person_ids.length > 0 && (
-                            <div className="flex items-center gap-1 text-xs">
-                              <Users className="w-3 h-3" />
-                              <span>{event.person_ids.length} participant(s)</span>
-                            </div>
-                          )}
-
-                          {/* Projet */}
-                          {event.project_id && (
-                            <button
-                              onClick={() => onFilterChange?.({ 
-                                type: 'project', 
-                                id: event.project_id, 
-                                label: event.project_name || event.project_id 
-                              })}
-                              className="flex items-center gap-1 text-xs hover:bg-white hover:shadow-sm rounded px-1 py-0.5 transition-all"
-                              title="Filtrer par ce projet"
-                            >
-                              <Folder className="w-3 h-3" />
-                              <span className="font-medium">
-                                {event.project_name || event.project_id}
-                              </span>
-                            </button>
-                          )}
-
-                          {/* Type d'événement */}
-                          <div className="flex items-center gap-2 mt-2">
-                            <span className="text-xs px-2 py-0.5 bg-white rounded-full">
-                              {event.event_type}
-                            </span>
-                            {event.status !== 'confirmed' && (
-                              <span className={`text-xs px-2 py-0.5 rounded-full ${
-                                event.status === 'cancelled' 
-                                  ? 'bg-red-200 text-red-900'
-                                  : 'bg-yellow-200 text-yellow-900'
-                              }`}>
-                                {event.status}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Description */}
-                          {event.description && (
-                            <p className="text-xs text-gray-600 mt-2 line-clamp-2">
-                              {event.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                        event={event}
+                        onAddReference={onAddReference}
+                        onOpenDetail={onOpenDetail}
+                        onDelete={async () => {
+                          if (!confirm('Supprimer cet événement ?')) return
+                          try {
+                            await axios.delete(`/api/events/${event.id}`)
+                            loadWeekEvents()
+                          } catch (error) {
+                            console.error('Erreur suppression événement:', error)
+                            alert('Erreur lors de la suppression')
+                          }
+                        }}
+                        onFilterChange={onFilterChange}
+                      />
                     ))}
                   </div>
                 )}
@@ -390,7 +264,7 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
             <CalendarIcon className="w-12 h-12 mx-auto mb-2 text-gray-300" />
             <p className="text-sm font-medium">Aucun événement cette semaine</p>
             <p className="text-xs mt-1">
-              Les événements créés par conversation apparaîtront ici
+              {filter ? 'Essayez de retirer le filtre actif' : 'Créez votre premier événement'}
             </p>
           </div>
         )}
@@ -398,4 +272,3 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
     </div>
   )
 }
-

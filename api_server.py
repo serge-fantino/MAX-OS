@@ -574,6 +574,43 @@ async def create_event(request: EventCreateRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# ✨ NOUVEAU : Endpoint pour exécuter les tools directement
+@app.post("/api/tools/execute")
+async def execute_tool(request: dict):
+    """Exécute un tool directement (comme Claude le fait)"""
+    try:
+        tool_name = request.get("tool_name")
+        tool_input = request.get("tool_input", {})
+        
+        if not tool_name:
+            raise HTTPException(status_code=400, detail="tool_name requis")
+        
+        # Initialiser les tools (comme dans ClaudeClient)
+        task_tools = TaskTools(weaviate_client)
+        entity_tools = EntityTools(weaviate_client)
+        system_tools = SystemTools()
+        context_tools = ContextTools(weaviate_client)
+        event_tools = EventTools(weaviate_client)
+        
+        # Router vers le bon tool (même logique que ClaudeClient)
+        if tool_name in ["create_task", "search_tasks", "update_task", "delete_task"]:
+            result = task_tools.execute_tool(tool_name, tool_input)
+        elif tool_name in ["create_event", "search_events", "update_event", "delete_event"]:
+            result = event_tools.execute_tool(tool_name, tool_input)
+        elif tool_name in ["create_project", "search_projects", "create_person", "search_people", 
+                           "create_location", "search_locations", "check_conflicts"]:
+            result = entity_tools.execute_tool(tool_name, tool_input)
+        elif tool_name in ["set_context_tasks"]:
+            result = context_tools.execute_tool(tool_name, tool_input)
+        else:
+            result = system_tools.execute_tool(tool_name, tool_input)
+        
+        return result
+        
+    except Exception as e:
+        print(f"Erreur exécution tool {tool_name}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/locations/{location_id}")
 async def get_location(location_id: str):

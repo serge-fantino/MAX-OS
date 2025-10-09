@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { Bug, X, Trash2, Download, Maximize2, Minimize2 } from 'lucide-react'
 import ToolPlayground from './ToolPlayground'
+import RealLLMToolsPlayground from './RealLLMToolsPlayground'
 
 export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiExchanges = [] }) {
-  const [activeTab, setActiveTab] = useState('playground') // 'playground', 'tools', 'logs', ou 'api'
+  const [activeTab, setActiveTab] = useState('playground') // 'playground', 'llm-tools', 'tools', 'logs', ou 'api'
   const [selectedExchange, setSelectedExchange] = useState(null)
   const [isZoomed, setIsZoomed] = useState(false)
   const logsEndRef = useRef(null)
@@ -63,7 +64,17 @@ export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiE
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
               }`}
             >
-              🎮 Playground
+              🎮 API Playground
+            </button>
+            <button
+              onClick={() => setActiveTab('llm-tools')}
+              className={`px-3 py-1 text-sm rounded ${
+                activeTab === 'llm-tools'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              🧠 LLM Tools
             </button>
             <button
               onClick={() => setActiveTab('tools')}
@@ -134,6 +145,10 @@ export default function DebugPanel({ isOpen, onClose, debugLogs, toolCalls, apiE
       <div className={`${isZoomed ? 'h-[calc(100vh-80px)]' : 'h-64'} overflow-y-auto bg-gray-50 font-mono text-xs`}>
         {activeTab === 'playground' && (
           <ToolPlayground />
+        )}
+        
+        {activeTab === 'llm-tools' && (
+          <RealLLMToolsPlayground />
         )}
         
         {activeTab === 'tools' && (
