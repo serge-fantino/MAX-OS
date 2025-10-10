@@ -4,29 +4,68 @@ Un assistant personnel intelligent capable de gérer une todo list via dialogue 
 
 ## 🚀 Installation
 
-### 1. Prérequis
+### **Méthode Simple (Recommandée)**
+```bash
+# Configuration et démarrage automatique
+./start.sh
+```
 
+### **Méthode Manuelle**
+
+#### 1. Prérequis
 - Python 3.11 ou supérieur
+- Node.js 18 ou supérieur
 - Un compte Anthropic (pour Claude) : https://console.anthropic.com/
 - Un cluster Weaviate Cloud : https://console.weaviate.cloud/ (gratuit)
 
-### 2. Setup du projet
-
+#### 2. Configuration initiale
 ```bash
-# Cloner ou naviguer dans le projet
-cd /Users/serge.fantino/KMSF/weaviate
+# Configuration automatique
+./setup.sh
+```
 
+#### 3. Configuration manuelle (alternative)
+```bash
 # Créer un environnement virtuel
 python3 -m venv venv
-
-# Activer l'environnement virtuel
-source venv/bin/activate  # Sur macOS/Linux
-# ou
-venv\Scripts\activate  # Sur Windows
-
-# Installer les dépendances
+source venv/bin/activate
 pip install -r requirements.txt
+
+# Frontend
+cd frontend
+npm install
+cd ..
+
+# MCP Server
+cd mcp_server
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cd ..
 ```
+
+## 🎮 Gestion des Services
+
+### **Scripts de Gestion**
+```bash
+./run_all.sh start     # Démarrer tous les services
+./run_all.sh stop      # Arrêter tous les services
+./run_all.sh restart   # Redémarrer tous les services
+./run_all.sh status    # Voir le statut des services
+./run_all.sh logs      # Voir les logs
+./run_all.sh help      # Aide complète
+```
+
+### **Scripts Rapides**
+```bash
+./start.sh             # Démarrage rapide (configuration + démarrage)
+./stop.sh              # Arrêt rapide
+```
+
+### **URLs d'Accès**
+- **Interface** : http://localhost:3000
+- **API Backend** : http://localhost:8000
+- **Documentation API** : http://localhost:8000/docs
 
 ### 3. Configuration
 

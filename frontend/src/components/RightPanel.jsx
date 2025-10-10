@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CheckSquare, Calendar, Map, Package } from 'lucide-react'
 import TasksPanel from './TasksPanel'
-import EventsPanel from './EventsPanel'
+import CalendarPanel from './CalendarPanel'
 import MapPanel from './MapPanel'
 import ObjectsPanel from './ObjectsPanel'
 
@@ -10,7 +10,7 @@ export default function RightPanel({ tasks, events, filter, contextReason, onTas
 
   const tabs = [
     { id: 'tasks', label: 'Tâches', icon: CheckSquare },
-    { id: 'events', label: 'Événements', icon: Calendar },
+    { id: 'events', label: 'Calendrier', icon: Calendar },
     { id: 'objects', label: 'Objets', icon: Package },
     { id: 'map', label: 'Carte', icon: Map },
   ]
@@ -54,10 +54,12 @@ export default function RightPanel({ tasks, events, filter, contextReason, onTas
         )}
         
         {activeTab === 'events' && (
-          <EventsPanel 
-            events={events}
+          <CalendarPanel 
+            events={events} 
+            tasks={tasks}
             filter={filter}
             onEventsChange={onEventsChange}
+            onTasksChange={onTasksChange}
             onFilterChange={onFilterChange}
             onAddReference={onAddReference}
             onOpenDetail={onOpenDetail}

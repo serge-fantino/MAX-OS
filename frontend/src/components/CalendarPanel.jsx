@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X, CheckSquare, Clock } from 'lucide-react'
 import EventCard from './EventCard'
+import TaskCard from './TaskCard'
 import axios from 'axios'
 
-export default function EventsPanel({ events, filter, onEventsChange, onFilterChange, onAddReference, onOpenDetail }) {
+export default function CalendarPanel({ events, tasks, filter, onEventsChange, onTasksChange, onFilterChange, onAddReference, onOpenDetail }) {
   const [allEvents, setAllEvents] = useState([])
+  const [allTasks, setAllTasks] = useState([])
   const [currentWeekStart, setCurrentWeekStart] = useState(getWeekStart(new Date()))
   const [isLoading, setIsLoading] = useState(false)
 
@@ -67,8 +69,40 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
     }
   }
 
+  // Charger les tâches avec deadlines de la semaine
+  async function loadWeekTasks() {
+    try {
+      const weekEnd = getWeekEnd(currentWeekStart)
+      
+      const params = {
+        due_date_from: currentWeekStart.toISOString(),
+        due_date_to: weekEnd.toISOString(),
+        limit: 50
+      }
+      
+      // Ajouter le filtre si présent
+      if (filter) {
+        if (filter.type === 'project') {
+          params.project_id = filter.id
+        } else if (filter.type === 'person') {
+          params.person_id = filter.id
+        }
+      }
+      
+      const response = await axios.get('/api/tasks', { params })
+      
+      setAllTasks(response.data.tasks || [])
+      if (onTasksChange) {
+        onTasksChange(response.data.tasks || [])
+      }
+    } catch (error) {
+      console.error('Erreur chargement tâches:', error)
+    }
+  }
+
   useEffect(() => {
     loadWeekEvents()
+    loadWeekTasks()
   }, [currentWeekStart, filter])
 
   useEffect(() => {
@@ -77,6 +111,13 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
       setAllEvents(events)
     }
   }, [events])
+
+  useEffect(() => {
+    // Mettre à jour quand les tasks changent depuis la conversation
+    if (tasks && tasks.length >= 0) {
+      setAllTasks(tasks)
+    }
+  }, [tasks])
 
   // Navigation semaine
   function goToPreviousWeek() {
@@ -95,8 +136,8 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
     setCurrentWeekStart(getWeekStart(new Date()))
   }
 
-  // Grouper les événements par jour
-  function groupEventsByDay(events) {
+  // Grouper les événements et tâches par jour
+  function groupItemsByDay(events, tasks) {
     const grouped = {}
     const weekEnd = getWeekEnd(currentWeekStart)
     
@@ -105,7 +146,7 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
       const day = new Date(currentWeekStart)
       day.setDate(day.getDate() + i)
       const key = day.toISOString().split('T')[0]
-      grouped[key] = []
+      grouped[key] = { events: [], tasks: [] }
     }
     
     // Grouper les événements
@@ -114,22 +155,38 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
       if (eventDate >= currentWeekStart && eventDate <= weekEnd) {
         const key = eventDate.toISOString().split('T')[0]
         if (grouped[key]) {
-          grouped[key].push(event)
+          grouped[key].events.push(event)
         }
       }
     })
     
-    // Trier chaque jour par heure
+    // Grouper les tâches avec deadlines
+    tasks.forEach(task => {
+      if (task.due_date) {
+        const taskDate = new Date(task.due_date)
+        if (taskDate >= currentWeekStart && taskDate <= weekEnd) {
+          const key = taskDate.toISOString().split('T')[0]
+          if (grouped[key]) {
+            grouped[key].tasks.push(task)
+          }
+        }
+      }
+    })
+    
+    // Trier chaque jour par heure (événements) et par deadline (tâches)
     Object.keys(grouped).forEach(key => {
-      grouped[key].sort((a, b) => 
+      grouped[key].events.sort((a, b) => 
         new Date(a.start_date) - new Date(b.start_date)
+      )
+      grouped[key].tasks.sort((a, b) => 
+        new Date(a.due_date) - new Date(b.due_date)
       )
     })
     
     return grouped
   }
 
-  const groupedEvents = groupEventsByDay(allEvents)
+  const groupedItems = groupItemsByDay(allEvents, allTasks)
   const weekEnd = getWeekEnd(currentWeekStart)
   const isCurrentWeek = 
     getWeekStart(new Date()).toDateString() === currentWeekStart.toDateString()
@@ -200,10 +257,13 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
             <p className="text-sm">Chargement...</p>
           </div>
         ) : (
-          Object.keys(groupedEvents).map(dateKey => {
-            const dayEvents = groupedEvents[dateKey]
+          Object.keys(groupedItems).map(dateKey => {
+            const dayItems = groupedItems[dateKey]
+            const dayEvents = dayItems.events
+            const dayTasks = dayItems.tasks
             const date = new Date(dateKey + 'T12:00:00')
             const isToday = date.toDateString() === new Date().toDateString()
+            const totalItems = dayEvents.length + dayTasks.length
             
             return (
               <div key={dateKey} className="space-y-2">
@@ -221,36 +281,87 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
                     {isToday && ' (Aujourd\'hui)'}
                   </h3>
                   <span className="text-xs text-gray-500">
-                    ({dayEvents.length})
+                    ({totalItems} élément{totalItems > 1 ? 's' : ''})
                   </span>
                 </div>
 
-                {/* Événements du jour */}
-                {dayEvents.length === 0 ? (
+                {/* Contenu du jour */}
+                {totalItems === 0 ? (
                   <p className="text-xs text-gray-400 italic pl-6">
-                    Aucun événement
+                    Aucun événement ou tâche
                   </p>
                 ) : (
-                  <div className="space-y-2 pl-2">
-                    {dayEvents.map(event => (
-                      <EventCard
-                        key={event.id}
-                        event={event}
-                        onAddReference={onAddReference}
-                        onOpenDetail={onOpenDetail}
-                        onDelete={async () => {
-                          if (!confirm('Supprimer cet événement ?')) return
-                          try {
-                            await axios.delete(`/api/events/${event.id}`)
-                            loadWeekEvents()
-                          } catch (error) {
-                            console.error('Erreur suppression événement:', error)
-                            alert('Erreur lors de la suppression')
-                          }
-                        }}
-                        onFilterChange={onFilterChange}
-                      />
-                    ))}
+                  <div className="space-y-3 pl-2">
+                    {/* Événements */}
+                    {dayEvents.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                          <Clock className="w-3 h-3" />
+                          <span className="font-medium">Événements ({dayEvents.length})</span>
+                        </div>
+                        <div className="space-y-2 ml-4">
+                          {dayEvents.map(event => (
+                            <EventCard
+                              key={event.id}
+                              event={event}
+                              onAddReference={onAddReference}
+                              onOpenDetail={onOpenDetail}
+                              onDelete={async () => {
+                                if (!confirm('Supprimer cet événement ?')) return
+                                try {
+                                  await axios.delete(`/api/events/${event.id}`)
+                                  loadWeekEvents()
+                                } catch (error) {
+                                  console.error('Erreur suppression événement:', error)
+                                  alert('Erreur lors de la suppression')
+                                }
+                              }}
+                              onFilterChange={onFilterChange}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Tâches avec deadlines */}
+                    {dayTasks.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                          <CheckSquare className="w-3 h-3" />
+                          <span className="font-medium">Deadlines ({dayTasks.length})</span>
+                        </div>
+                        <div className="space-y-2 ml-4">
+                          {dayTasks.map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              onUpdate={async (taskId, updates) => {
+                                try {
+                                  await axios.patch(`/api/tasks/${taskId}`, updates)
+                                  loadWeekTasks()
+                                } catch (error) {
+                                  console.error('Erreur mise à jour tâche:', error)
+                                  alert('Erreur lors de la mise à jour')
+                                }
+                              }}
+                              onDelete={async (taskId) => {
+                                if (!confirm('Supprimer cette tâche ?')) return
+                                try {
+                                  await axios.delete(`/api/tasks/${taskId}`)
+                                  loadWeekTasks()
+                                } catch (error) {
+                                  console.error('Erreur suppression tâche:', error)
+                                  alert('Erreur lors de la suppression')
+                                }
+                              }}
+                              priorityColor="border-gray-200 bg-white"
+                              onAddReference={onAddReference}
+                              onOpenDetail={onOpenDetail}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -258,13 +369,13 @@ export default function EventsPanel({ events, filter, onEventsChange, onFilterCh
           })
         )}
 
-        {/* Message si aucun événement dans la semaine */}
-        {!isLoading && allEvents.length === 0 && (
+        {/* Message si aucun élément dans la semaine */}
+        {!isLoading && allEvents.length === 0 && allTasks.length === 0 && (
           <div className="text-center text-gray-500 py-8">
             <CalendarIcon className="w-12 h-12 mx-auto mb-2 text-gray-300" />
-            <p className="text-sm font-medium">Aucun événement cette semaine</p>
+            <p className="text-sm font-medium">Aucun événement ou tâche cette semaine</p>
             <p className="text-xs mt-1">
-              {filter ? 'Essayez de retirer le filtre actif' : 'Créez votre premier événement'}
+              {filter ? 'Essayez de retirer le filtre actif' : 'Créez votre premier événement ou ajoutez des deadlines à vos tâches'}
             </p>
           </div>
         )}
