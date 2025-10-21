@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  weaviate:
+    image: semitechnologies/weaviate:latest
+    container_name: weaviate-local
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    environment:
+      # Configuration de base
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
+      DEFAULT_VECTORIZER_MODULE: 'none'
+      CLUSTER_HOSTNAME: 'node1'
+      
+      # Configuration pour macOS
+      GOMEMLIMIT: '4GiB'
+      GOGC: '50'
+      
+      # Configuration réseau
+      WEAVIATE_HOST: '0.0.0.0'
+      WEAVIATE_PORT: '8080'
+      GRPC_HOST: '0.0.0.0'
+      GRPC_PORT: '50051'
+      
+      # Configuration des modules
+      ENABLE_MODULES: ''
+      TRANSFORMERS_INFERENCE_API: ''
+      
+      # Configuration de la base de données
+      PERSISTENCE_BACKUP_ENABLED: 'true'
+      PERSISTENCE_BACKUP_INTERVAL: '1h'
+      
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/meta"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - weaviate-network
+
+  # Weaviate Studio - temporairement désactivé
+  # weaviate-studio:
+  #   image: semitechnologies/weaviate-studio:latest
+  #   container_name: weaviate-studio
+  #   ports:
+  #     - "3001:80"
+  #   environment:
+  #     WEAVIATE_BASE_URL: 'http://weaviate:8080'
+  #   depends_on:
+  #     weaviate:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+  #   networks:
+  #     - weaviate-network
+
+volumes:
+  weaviate_data:
+    driver: local
+
+networks:
+  weaviate-network:
+    driver: bridge

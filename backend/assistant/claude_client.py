@@ -12,6 +12,7 @@ from backend.tools.entity_tools import EntityTools
 from backend.tools.system_tools import SystemTools
 from backend.tools.context_tools import ContextTools
 from backend.tools.event_tools import EventTools
+from backend.tools.mindmap_tools import MindmapTools
 from backend.utils.debug_collector import DebugCollector
 
 logger = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ Si l'utilisateur mentionne un nom de projet/personne, utilise d'abord search_pro
 puis crée la tâche avec cet ID. Le système créera automatiquement la référence graphe."""
     
     def __init__(self, task_tools: TaskTools, entity_tools: EntityTools, system_tools: SystemTools,
-                 context_tools: ContextTools, event_tools: EventTools, debug_collector: Optional[DebugCollector] = None):
+                 context_tools: ContextTools, event_tools: EventTools, mindmap_tools: MindmapTools, debug_collector: Optional[DebugCollector] = None):
         """
         Initialise le client Claude
         
@@ -166,6 +167,7 @@ puis crée la tâche avec cet ID. Le système créera automatiquement la référ
         self.system_tools = system_tools
         self.context_tools = context_tools
         self.event_tools = event_tools
+        self.mindmap_tools = mindmap_tools
         self.conversation_history: List[Dict[str, Any]] = []
         self.debug_collector = debug_collector
         
@@ -213,7 +215,8 @@ puis crée la tâche avec cet ID. Le système créera automatiquement la référ
                 self.context_tools.get_tool_definitions() +
                 self.task_tools.get_tool_definitions() +
                 self.event_tools.get_tool_definitions() +
-                self.entity_tools.get_tool_definitions()
+                self.entity_tools.get_tool_definitions() +
+                self.mindmap_tools.get_tool_definitions()
             )
             
             # 🔒 PROMPT CACHING - Version simple et robuste
@@ -299,6 +302,8 @@ puis crée la tâche avec cet ID. Le système créera automatiquement la référ
                     elif tool_name in ["create_project", "search_projects", "create_person", "search_people", 
                                        "create_location", "search_locations", "check_conflicts"]:
                         result = self.entity_tools.execute_tool(tool_name, tool_input)
+                    elif tool_name in ["create_mindmap", "search_mindmaps", "get_mindmap", "update_mindmap", "delete_mindmap"]:
+                        result = self.mindmap_tools.execute_tool(tool_name, tool_input)
                     elif tool_name in ["set_context_tasks"]:
                         result = self.context_tools.execute_tool(tool_name, tool_input)
                     else:

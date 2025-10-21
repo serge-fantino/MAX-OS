@@ -429,5 +429,59 @@ class WeaviateSchemas:
                     "description": "Date de dernière modification"
                 }
             ]
+        },
+        {
+            "class": "Mindmap",
+            "description": "Collection pour stocker les mindmaps avec structure JSON",
+            "vectorizer": "none",
+            "properties": [
+                {
+                    "name": "title",
+                    "dataType": ["text"],
+                    "description": "Titre de la mindmap",
+                    "indexSearchable": True,
+                    "indexFilterable": True
+                },
+                {
+                    "name": "description",
+                    "dataType": ["text"],
+                    "description": "Description de la mindmap",
+                    "indexSearchable": True
+                },
+                {
+                    "name": "mindmap_data",
+                    "dataType": ["object"],
+                    "description": "Structure JSON contenant nodes et links",
+                    "indexSearchable": True
+                },
+                {
+                    "name": "created_at",
+                    "dataType": ["date"],
+                    "description": "Date de création",
+                    "indexFilterable": True
+                },
+                {
+                    "name": "updated_at",
+                    "dataType": ["date"],
+                    "description": "Date de dernière modification"
+                }
+            ]
         }
 
+    
+    
+    @staticmethod
+    def get_mindmap_schema() -> Dict[str, Any]:
+        """Schéma pour les mindmaps"""
+        return {
+            "class": "Mindmap",
+            "description": "Collection pour stocker les mindmaps avec structure JSON",
+            "vectorizer": "none",
+            "properties": [
+                {"name": "title", "dataType": ["text"], "indexFilterable": True, "indexSearchable": True},
+                {"name": "description", "dataType": ["text"], "indexSearchable": True},
+                {"name": "mindmap_data", "dataType": ["text"], "indexSearchable": True},
+                {"name": "created_at", "dataType": ["date"], "indexFilterable": True},
+                {"name": "updated_at", "dataType": ["date"]}
+            ]
+        }

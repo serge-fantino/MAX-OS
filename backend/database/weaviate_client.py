@@ -31,14 +31,28 @@ class WeaviateClient:
     def _connect(self):
         """Établit la connexion à Weaviate"""
         try:
-            self.client = weaviate.connect_to_weaviate_cloud(
-                cluster_url=Config.WEAVIATE_URL,
-                auth_credentials=Auth.api_key(Config.WEAVIATE_API_KEY)
-            )
+            # Utiliser la connexion appropriée selon l'URL
+            if Config.WEAVIATE_URL.startswith('http://localhost'):
+                # Connexion locale sans authentification
+                # Extraire juste l'host:port de l'URL
+                url_parts = Config.WEAVIATE_URL.replace('http://', '').split(':')
+                host = url_parts[0]
+                port = int(url_parts[1]) if len(url_parts) > 1 else 8080
+                self.client = weaviate.connect_to_local(
+                    host=host,
+                    port=port
+                )
+            else:
+                # Connexion cloud avec authentification
+                self.client = weaviate.connect_to_weaviate_cloud(
+                    cluster_url=Config.WEAVIATE_URL,
+                    auth_credentials=Auth.api_key(Config.WEAVIATE_API_KEY)
+                )
             logger.info("✅ Connexion à Weaviate établie")
             
             # Créer les collections si elles n'existent pas
-            self._setup_collections()
+            # Temporairement désactivé pour tester la connexion
+            # self._setup_collections()
             
         except Exception as e:
             logger.error(f"❌ Erreur de connexion à Weaviate: {e}")
@@ -59,57 +73,60 @@ class WeaviateClient:
         try:
             # Vérifier et créer la collection Task
             if not self.client.collections.exists("Task"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_task_schema()
-                )
+                schema = WeaviateSchemas.get_task_schema()
+                # Utiliser create_from_dict avec le schéma complet
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Task' créée")
             else:
                 logger.info("ℹ️  Collection 'Task' existe déjà (données préservées)")
             
             # Vérifier et créer la collection Conversation
             if not self.client.collections.exists("Conversation"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_conversation_schema()
-                )
+                schema = WeaviateSchemas.get_conversation_schema()
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Conversation' créée")
             else:
                 logger.info("ℹ️  Collection 'Conversation' existe déjà (données préservées)")
             
             # Vérifier et créer la collection Project
             if not self.client.collections.exists("Project"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_project_schema()
-                )
+                schema = WeaviateSchemas.get_project_schema()
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Project' créée")
             else:
                 logger.info("ℹ️  Collection 'Project' existe déjà (données préservées)")
             
             # Vérifier et créer la collection Person
             if not self.client.collections.exists("Person"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_person_schema()
-                )
+                schema = WeaviateSchemas.get_person_schema()
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Person' créée")
             else:
                 logger.info("ℹ️  Collection 'Person' existe déjà (données préservées)")
             
             # Vérifier et créer la collection Location
             if not self.client.collections.exists("Location"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_location_schema()
-                )
+                schema = WeaviateSchemas.get_location_schema()
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Location' créée")
             else:
                 logger.info("ℹ️  Collection 'Location' existe déjà (données préservées)")
             
             # Vérifier et créer la collection Event
             if not self.client.collections.exists("Event"):
-                self.client.collections.create_from_dict(
-                    WeaviateSchemas.get_event_schema()
-                )
+                schema = WeaviateSchemas.get_event_schema()
+                self.client.collections.create_from_dict(schema)
                 logger.info("✅ Collection 'Event' créée")
             else:
                 logger.info("ℹ️  Collection 'Event' existe déjà (données préservées)")
+                
+            # Vérifier et créer la collection Mindmap
+            if not self.client.collections.exists("Mindmap"):
+                schema = WeaviateSchemas.get_mindmap_schema()
+                self.client.collections.create_from_dict(schema)
+                logger.info("✅ Collection 'Mindmap' créée")
+            else:
+                logger.info("ℹ️  Collection 'Mindmap' existe déjà (données préservées)")
                 
         except Exception as e:
             logger.error(f"❌ Erreur lors de la création des collections: {e}")
@@ -1447,3 +1464,92 @@ class WeaviateClient:
             logger.error(f"❌ Erreur lors de la vérification des conflits: {e}")
             return []
 
+    
+    # === MINDMAPS ===
+    
+    def create_mindmap(self, title: str, description: str = "", mindmap_data: Dict[str, Any] = None) -> str:
+        """Crée une nouvelle mindmap"""
+        import json
+        if mindmap_data is None:
+            mindmap_data = {"nodes": [], "links": []}
+        
+        mindmaps = self.client.collections.get("Mindmap")
+        now = datetime.now(timezone.utc)
+        
+        mindmap_id = mindmaps.data.insert(
+            properties={
+                "title": title,
+                "description": description,
+                "mindmap_data": json.dumps(mindmap_data),  # Sérialiser en JSON
+                "created_at": now,
+                "updated_at": now
+            }
+        )
+        
+        return str(mindmap_id)
+    
+    def search_mindmaps(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
+        """Recherche des mindmaps par titre ou description"""
+        import json
+        mindmaps = self.client.collections.get("Mindmap")
+        
+        if query:
+            results = mindmaps.query.bm25(query=query, limit=limit)
+        else:
+            results = mindmaps.query.fetch_objects(limit=limit)
+        
+        mindmap_list = []
+        for obj in results.objects:
+            props = dict(obj.properties)
+            # Désérialiser le JSON
+            if "mindmap_data" in props and isinstance(props["mindmap_data"], str):
+                props["mindmap_data"] = json.loads(props["mindmap_data"])
+            mindmap_list.append({"id": str(obj.uuid), **props})
+        
+        return mindmap_list
+    
+    def get_mindmap_by_id(self, mindmap_id: str) -> Optional[Dict[str, Any]]:
+        """Récupère une mindmap par son ID"""
+        import json
+        mindmaps = self.client.collections.get("Mindmap")
+        
+        try:
+            obj = mindmaps.query.fetch_object_by_id(mindmap_id)
+            if obj:
+                props = dict(obj.properties)
+                # Désérialiser le JSON
+                if "mindmap_data" in props and isinstance(props["mindmap_data"], str):
+                    props["mindmap_data"] = json.loads(props["mindmap_data"])
+                return {"id": str(obj.uuid), **props}
+        except Exception:
+            pass
+        
+        return None
+    
+    def update_mindmap(self, mindmap_id: str, updates: Dict[str, Any]) -> Dict[str, Any]:
+        """Met à jour une mindmap"""
+        import json
+        mindmaps = self.client.collections.get("Mindmap")
+        
+        allowed_fields = ["title", "description", "mindmap_data"]
+        filtered_updates = {k: v for k, v in updates.items() if k in allowed_fields}
+        
+        # Sérialiser mindmap_data si présent
+        if "mindmap_data" in filtered_updates and isinstance(filtered_updates["mindmap_data"], dict):
+            filtered_updates["mindmap_data"] = json.dumps(filtered_updates["mindmap_data"])
+        
+        filtered_updates["updated_at"] = datetime.now(timezone.utc)
+        
+        mindmaps.data.update(uuid=mindmap_id, properties=filtered_updates)
+        
+        return self.get_mindmap_by_id(mindmap_id)
+    
+    def delete_mindmap(self, mindmap_id: str) -> bool:
+        """Supprime une mindmap"""
+        mindmaps = self.client.collections.get("Mindmap")
+        
+        try:
+            mindmaps.data.delete_by_id(mindmap_id)
+            return True
+        except Exception:
+            return False

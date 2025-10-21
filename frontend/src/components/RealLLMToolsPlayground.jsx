@@ -305,6 +305,74 @@ export default function RealLLMToolsPlayground() {
       example: `{
   "limit": 10
 }`
+    },
+    // Mindmap Tools
+    { 
+      id: 'create_mindmap', 
+      label: 'Create Mindmap', 
+      description: 'Créer une nouvelle mindmap',
+      category: 'Mindmaps',
+      example: `{
+  "title": "Planification Q4",
+  "description": "Vue d'ensemble des projets",
+  "mindmap_data": {
+    "nodes": [
+      {
+        "id": "node_1",
+        "label": "Projet Refonte",
+        "type": "project",
+        "position": {"x": 0, "y": 0},
+        "color": "#FF5733",
+        "size": 25
+      }
+    ],
+    "links": []
+  }
+}`
+    },
+    { 
+      id: 'search_mindmaps', 
+      label: 'Search Mindmaps', 
+      description: 'Rechercher des mindmaps',
+      category: 'Mindmaps',
+      example: `{
+  "query": "planification",
+  "limit": 10
+}`
+    },
+    { 
+      id: 'get_mindmap', 
+      label: 'Get Mindmap', 
+      description: 'Récupérer une mindmap spécifique',
+      category: 'Mindmaps',
+      example: `{
+  "mindmap_id": "73fa1314-3973-4aee-8804-46b7c13fdc83"
+}`
+    },
+    { 
+      id: 'update_mindmap', 
+      label: 'Update Mindmap', 
+      description: 'Mettre à jour une mindmap',
+      category: 'Mindmaps',
+      example: `{
+  "mindmap_id": "73fa1314-3973-4aee-8804-46b7c13fdc83",
+  "updates": {
+    "title": "Nouveau titre",
+    "mindmap_data": {
+      "nodes": [...],
+      "links": [...]
+    }
+  }
+}`
+    },
+    { 
+      id: 'delete_mindmap', 
+      label: 'Delete Mindmap', 
+      description: 'Supprimer une mindmap',
+      category: 'Mindmaps',
+      example: `{
+  "mindmap_id": "73fa1314-3973-4aee-8804-46b7c13fdc83"
+}`
     }
   ]
 

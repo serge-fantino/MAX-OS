@@ -22,6 +22,7 @@ from backend.tools.entity_tools import EntityTools
 from backend.tools.system_tools import SystemTools
 from backend.tools.context_tools import ContextTools
 from backend.tools.event_tools import EventTools
+from backend.tools.mindmap_tools import MindmapTools
 from backend.assistant.claude_client import ClaudeClient
 from backend.assistant.conversation import ConversationManager
 from backend.utils.debug_collector import DebugCollector, DebugLogHandler
@@ -64,9 +65,10 @@ async def startup_event():
     system_tools = SystemTools()
     context_tools = ContextTools(weaviate_client)  # Outils de contexte
     event_tools = EventTools(weaviate_client)  # Outils d'événements
+    mindmap_tools = MindmapTools(weaviate_client)  # Outils de mindmaps
     
     # Note: le debug_collector sera créé par requête
-    claude_client = ClaudeClient(task_tools, entity_tools, system_tools, context_tools, event_tools)
+    claude_client = ClaudeClient(task_tools, entity_tools, system_tools, context_tools, event_tools, mindmap_tools)
     conversation_manager = ConversationManager(weaviate_client)
     
     print("✅ API prête !")
@@ -229,6 +231,7 @@ async def chat(request: ChatRequest):
             claude_client.system_tools,
             claude_client.context_tools,  # Utiliser les mêmes context_tools
             claude_client.event_tools,  # Utiliser les mêmes event_tools
+            claude_client.mindmap_tools,  # Utiliser les mêmes mindmap_tools
             debug_collector=debug
         )
         
@@ -591,6 +594,7 @@ async def execute_tool(request: dict):
         system_tools = SystemTools()
         context_tools = ContextTools(weaviate_client)
         event_tools = EventTools(weaviate_client)
+        mindmap_tools = MindmapTools(weaviate_client)
         
         # Router vers le bon tool (même logique que ClaudeClient)
         if tool_name in ["create_task", "search_tasks", "update_task", "delete_task"]:
@@ -600,6 +604,8 @@ async def execute_tool(request: dict):
         elif tool_name in ["create_project", "search_projects", "create_person", "search_people", 
                            "create_location", "search_locations", "check_conflicts"]:
             result = entity_tools.execute_tool(tool_name, tool_input)
+        elif tool_name in ["create_mindmap", "search_mindmaps", "get_mindmap", "update_mindmap", "delete_mindmap"]:
+            result = mindmap_tools.execute_tool(tool_name, tool_input)
         elif tool_name in ["set_context_tasks"]:
             result = context_tools.execute_tool(tool_name, tool_input)
         else:
@@ -722,6 +728,77 @@ async def get_conversations(limit: int = 20):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
+# === MINDMAPS ===
+
+@app.get("/api/mindmaps")
+async def get_mindmaps(query: str = "", limit: int = 20):
+    """Récupère la liste des mindmaps"""
+    try:
+        mindmaps = weaviate_client.search_mindmaps(query=query, limit=limit)
+        return {"mindmaps": mindmaps}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/mindmaps/{mindmap_id}")
+async def get_mindmap(mindmap_id: str):
+    """Récupère une mindmap spécifique"""
+    try:
+        mindmap = weaviate_client.get_mindmap_by_id(mindmap_id)
+        if not mindmap:
+            raise HTTPException(status_code=404, detail="Mindmap non trouvée")
+        return mindmap
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+class MindmapCreateRequest(BaseModel):
+    title: str
+    description: str = ""
+    mindmap_data: dict = {"nodes": [], "links": []}
+
+@app.post("/api/mindmaps")
+async def create_mindmap(request: MindmapCreateRequest):
+    """Crée une nouvelle mindmap"""
+    try:
+        mindmap_id = weaviate_client.create_mindmap(
+            title=request.title,
+            description=request.description,
+            mindmap_data=request.mindmap_data
+        )
+        mindmap = weaviate_client.get_mindmap_by_id(mindmap_id)
+        return mindmap
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+class MindmapUpdateRequest(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    mindmap_data: Optional[dict] = None
+
+@app.patch("/api/mindmaps/{mindmap_id}")
+async def update_mindmap(mindmap_id: str, request: MindmapUpdateRequest):
+    """Met à jour une mindmap"""
+    try:
+        updates = request.dict(exclude_unset=True)
+        mindmap = weaviate_client.update_mindmap(mindmap_id, updates)
+        return mindmap
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/mindmaps/{mindmap_id}")
+async def delete_mindmap(mindmap_id: str):
+    """Supprime une mindmap"""
+    try:
+        success = weaviate_client.delete_mindmap(mindmap_id)
+        if not success:
+            raise HTTPException(status_code=404, detail="Mindmap non trouvée")
+        return {"success": True}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -41,7 +41,8 @@ class Config:
         if not cls.WEAVIATE_URL:
             missing.append('WEAVIATE_URL')
         
-        if not cls.WEAVIATE_API_KEY:
+        # Pour Weaviate local, la clé API peut être vide
+        if not cls.WEAVIATE_API_KEY and not cls.WEAVIATE_URL.startswith('http://localhost'):
             missing.append('WEAVIATE_API_KEY')
         
         if missing:

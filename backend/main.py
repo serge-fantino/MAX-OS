@@ -19,6 +19,7 @@ from backend.tools.entity_tools import EntityTools
 from backend.tools.system_tools import SystemTools
 from backend.tools.context_tools import ContextTools
 from backend.tools.event_tools import EventTools
+from backend.tools.mindmap_tools import MindmapTools
 from backend.assistant.claude_client import ClaudeClient
 from backend.assistant.conversation import ConversationManager
 
@@ -71,8 +72,9 @@ class AssistantCLI:
             system_tools = SystemTools()
             context_tools = ContextTools(self.weaviate_client)
             event_tools = EventTools(self.weaviate_client)
+            mindmap_tools = MindmapTools(self.weaviate_client)
             # Pas de debug collector pour le CLI
-            self.claude_client = ClaudeClient(task_tools, entity_tools, system_tools, context_tools, event_tools, debug_collector=None)
+            self.claude_client = ClaudeClient(task_tools, entity_tools, system_tools, context_tools, event_tools, mindmap_tools, debug_collector=None)
             self.conversation_manager = ConversationManager(self.weaviate_client)
             
             print(f"{Fore.GREEN}✅ Assistant prêt !\n")

@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { CheckSquare, Calendar, Map, Package } from 'lucide-react'
+import { CheckSquare, Calendar, Map, Package, Brain } from 'lucide-react'
 import TasksPanel from './TasksPanel'
 import CalendarPanel from './CalendarPanel'
 import MapPanel from './MapPanel'
 import ObjectsPanel from './ObjectsPanel'
+import MindmapsPanel from './MindmapsPanel'
 
 export default function RightPanel({ tasks, events, filter, contextReason, onTasksChange, onEventsChange, onFilterChange, onAddReference, onOpenDetail }) {
-  const [activeTab, setActiveTab] = useState('tasks') // 'tasks', 'events', 'map', 'objects'
+  const [activeTab, setActiveTab] = useState('tasks') // 'tasks', 'events', 'map', 'objects', 'mindmaps'
 
   const tabs = [
     { id: 'tasks', label: 'Tâches', icon: CheckSquare },
     { id: 'events', label: 'Calendrier', icon: Calendar },
+    { id: 'mindmaps', label: 'Mindmaps', icon: Brain },
     { id: 'objects', label: 'Objets', icon: Package },
     { id: 'map', label: 'Carte', icon: Map },
   ]
@@ -61,6 +63,13 @@ export default function RightPanel({ tasks, events, filter, contextReason, onTas
             onEventsChange={onEventsChange}
             onTasksChange={onTasksChange}
             onFilterChange={onFilterChange}
+            onAddReference={onAddReference}
+            onOpenDetail={onOpenDetail}
+          />
+        )}
+        
+        {activeTab === 'mindmaps' && (
+          <MindmapsPanel 
             onAddReference={onAddReference}
             onOpenDetail={onOpenDetail}
           />

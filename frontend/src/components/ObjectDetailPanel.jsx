@@ -78,38 +78,38 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
   const loadObject = async () => {
     setIsLoading(true)
     try {
-      console.log(`🔍 Chargement ${objectType} ${objectId}...`)
+      // console.log(`🔍 Chargement ${objectType} ${objectId}...`)
       let response
       switch (objectType) {
         case 'task':
           response = await axios.get(`/api/tasks/${objectId}`)
-          console.log('📦 Tâche chargée depuis API:', response.data)
-          console.log('  - project:', response.data.project)
-          console.log('  - persons:', response.data.persons)
-          console.log('  - locationRef:', response.data.locationRef)
+          // console.log('📦 Tâche chargée depuis API:', response.data)
+          // console.log('  - project:', response.data.project)
+          // console.log('  - persons:', response.data.persons)
+          // console.log('  - locationRef:', response.data.locationRef)
           setObject(response.data)
           break
         case 'event':
           response = await axios.get(`/api/events/${objectId}`)
-          console.log('📦 Événement chargé depuis API:', response.data)
-          console.log('  - project:', response.data.project)
-          console.log('  - participants:', response.data.participants)
-          console.log('  - locationRef:', response.data.locationRef)
+          // console.log('📦 Événement chargé depuis API:', response.data)
+          // console.log('  - project:', response.data.project)
+          // console.log('  - participants:', response.data.participants)
+          // console.log('  - locationRef:', response.data.locationRef)
           setObject(response.data)
           break
         case 'project':
           response = await axios.get(`/api/projects/${objectId}`)
-          console.log('📦 Projet chargé depuis API:', response.data)
+          // console.log('📦 Projet chargé depuis API:', response.data)
           setObject(response.data)
           break
         case 'person':
           response = await axios.get(`/api/people/${objectId}`)
-          console.log('📦 Personne chargée depuis API:', response.data)
+          // console.log('📦 Personne chargée depuis API:', response.data)
           setObject(response.data)
           break
         case 'location':
           response = await axios.get(`/api/locations/${objectId}`)
-          console.log('📦 Lieu chargé depuis API:', response.data)
+          // console.log('📦 Lieu chargé depuis API:', response.data)
           setObject(response.data)
           break
         default:
@@ -173,13 +173,13 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
         }
       }
       
-      console.log('Données envoyées au backend:', backendData)
+      // console.log('Données envoyées au backend:', backendData)
       
       let response
       
       if (isCreating) {
         // MODE CRÉATION : POST
-        console.log(`➕ Création d'un nouveau ${objectType}...`)
+        // console.log(`➕ Création d'un nouveau ${objectType}...`)
         switch (objectType) {
           case 'task':
             response = await axios.post('/api/tasks', backendData)
@@ -199,7 +199,7 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
             break
         }
         
-        console.log('Objet créé:', response.data)
+        // console.log('Objet créé:', response.data)
         
         // Notifier le parent avec le nouvel objet
         if (onSave) {
@@ -210,7 +210,7 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
         
       } else {
         // MODE ÉDITION : PATCH
-        console.log(`✏️ Modification de ${objectType} ${objectId}...`)
+        // console.log(`✏️ Modification de ${objectType} ${objectId}...`)
         switch (objectType) {
           case 'task':
             response = await axios.patch(`/api/tasks/${objectId}`, backendData)
@@ -229,7 +229,7 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
             break
         }
         
-        console.log('Réponse du backend (avant enrichissement):', response.data)
+        // console.log('Réponse du backend (avant enrichissement):', response.data)
         
         // Recharger l'objet depuis l'API pour avoir les VRAIES références enrichies
         let enrichedObject
@@ -251,7 +251,7 @@ export default function ObjectDetailPanel({ isOpen, onClose, objectType, objectI
             break
         }
         
-        console.log('Objet enrichi récupéré:', enrichedObject)
+        // console.log('Objet enrichi récupéré:', enrichedObject)
         
         // Mettre à jour l'affichage local
         setObject(enrichedObject)

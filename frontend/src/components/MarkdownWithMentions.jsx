@@ -36,7 +36,7 @@ const MentionButton = ({ type, id, label, onOpenDetail }) => {
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
-        console.log('🎯 Mention cliquée:', { type, id, label })
+        // console.log('🎯 Mention cliquée:', { type, id, label })
         onOpenDetail?.(type, id)
       }}
       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 transition-colors ${colorClass} text-sm font-medium cursor-pointer`}
@@ -52,7 +52,7 @@ const MentionButton = ({ type, id, label, onOpenDetail }) => {
 const TextWithMentions = ({ children, onOpenDetail }) => {
   if (typeof children !== 'string') return children
   
-  console.log('🔍 Traitement du texte:', children)
+  // console.log('🔍 Traitement du texte:', children)
   
   const mentionRegex = /@\[([^:]+):([^:]+):([^\]]+)\]/g
   const parts = []
@@ -63,7 +63,7 @@ const TextWithMentions = ({ children, onOpenDetail }) => {
     const [fullMatch, type, id, label] = match
     const startIndex = match.index
     
-    console.log('🎯 Mention trouvée:', { type, id, label, fullMatch })
+    // console.log('🎯 Mention trouvée:', { type, id, label, fullMatch })
 
     // Ajouter le texte avant la mention
     if (startIndex > lastIndex) {
@@ -97,7 +97,7 @@ function remarkMentions() {
   return (tree) => {
     visit(tree, 'text', (node) => {
       if (node.value && node.value.includes('@[')) {
-        console.log('🔍 Nœud texte avec mentions:', node.value)
+        // console.log('🔍 Nœud texte avec mentions:', node.value)
         
         const mentionRegex = /@\[([^:]+):([^:]+):([^\]]+)\]/g
         const parts = []
@@ -108,7 +108,7 @@ function remarkMentions() {
           const [fullMatch, type, id, label] = match
           const startIndex = match.index
           
-          console.log('🎯 Mention trouvée dans AST:', { type, id, label, fullMatch })
+          // console.log('🎯 Mention trouvée dans AST:', { type, id, label, fullMatch })
           
           // Ajouter le texte avant la mention
           if (startIndex > lastIndex) {
@@ -152,18 +152,18 @@ function remarkMentions() {
 }
 
 export default function MarkdownWithMentions({ content, onOpenDetail }) {
-  console.log('🔍 Contenu reçu:', content)
+  // console.log('🔍 Contenu reçu:', content)
 
   // Fonction pour transformer les mentions en HTML
   const transformMentionsToHTML = (text) => {
     if (!text || typeof text !== 'string') return text
     
-    console.log('🔍 Traitement du texte:', text)
+    // console.log('🔍 Traitement du texte:', text)
     
     const mentionRegex = /@\[([^:]+):([^:]+):([^\]]+)\]/g
     
     return text.replace(mentionRegex, (match, type, id, label) => {
-      console.log('🎯 Mention trouvée:', { type, id, label, match })
+      // console.log('🎯 Mention trouvée:', { type, id, label, match })
       
       const getIcon = (type) => {
         switch (type) {
@@ -209,14 +209,14 @@ export default function MarkdownWithMentions({ content, onOpenDetail }) {
       const id = e.target.dataset.mentionId
       const label = e.target.dataset.mentionLabel
       
-      console.log('🎯 Mention cliquée:', { type, id, label })
+      // console.log('🎯 Mention cliquée:', { type, id, label })
       onOpenDetail?.(type, id)
     }
   }
 
   // Traiter le contenu pour remplacer les mentions par du HTML
   const processedContent = transformMentionsToHTML(content)
-  console.log('🔍 Contenu traité:', processedContent)
+  // console.log('🔍 Contenu traité:', processedContent)
 
   return (
     <div 

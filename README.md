@@ -1,4 +1,4 @@
-# Assistant Conversationnel avec Mémoire
+# MAX-OS : Assistant Conversationnel avec Mémoire
 
 Un assistant personnel intelligent capable de gérer une todo list via dialogue naturel, utilisant Claude Sonnet et Weaviate.
 
