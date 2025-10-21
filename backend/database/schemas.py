@@ -429,8 +429,15 @@ class WeaviateSchemas:
                     "description": "Date de dernière modification"
                 }
             ]
-        },
-        {
+        }
+    
+    @staticmethod
+    def get_mindmap_schema() -> Dict[str, Any]:
+        """
+        Schéma pour la collection Mindmap
+        Stocke les mindmaps avec structure JSON
+        """
+        return {
             "class": "Mindmap",
             "description": "Collection pour stocker les mindmaps avec structure JSON",
             "vectorizer": "none",

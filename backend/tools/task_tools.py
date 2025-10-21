@@ -278,6 +278,15 @@ class TaskTools:
     def _create_task(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """Crée une nouvelle tâche"""
         try:
+            # Vérifier si la collection Task existe
+            if not self.weaviate.client.collections.exists("Task"):
+                logger.warning("Collection Task n'existe pas encore, initialisation du schéma...")
+                self.weaviate._ensure_schema_exists()
+                if not self.weaviate.client.collections.exists("Task"):
+                    return {
+                        "success": False,
+                        "error": "Impossible d'initialiser le schéma Weaviate"
+                    }
             # Parser la date si fournie
             due_date = None
             if params.get("due_date_string"):
@@ -327,6 +336,14 @@ class TaskTools:
     def _search_tasks(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """Recherche des tâches"""
         try:
+            # Vérifier si la collection Task existe
+            if not self.weaviate.client.collections.exists("Task"):
+                logger.warning("Collection Task n'existe pas encore, retour d'une liste vide")
+                return {
+                    "success": True,
+                    "tasks": [],
+                    "message": "Aucune tâche trouvée (schéma non initialisé)"
+                }
             # Parser les filtres temporels
             date_start = None
             date_end = None

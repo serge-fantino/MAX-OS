@@ -92,16 +92,21 @@ start_backend() {
     
     cd "$PROJECT_DIR"
     
-    # Activer l'environnement virtuel
+    # Vérifier l'environnement virtuel
     if [ ! -d "venv" ]; then
-        log_error "Environnement virtuel non trouvé. Exécutez d'abord: python -m venv venv && source venv/bin/activate && pip install -r requirements.txt"
+        log_error "Environnement virtuel non trouvé. Exécutez d'abord: python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt"
         return 1
     fi
     
-    source venv/bin/activate
+    # Utiliser le Python de l'environnement virtuel directement
+    local venv_python="$PROJECT_DIR/venv/bin/python"
+    if [ ! -f "$venv_python" ]; then
+        log_error "Python de l'environnement virtuel non trouvé: $venv_python"
+        return 1
+    fi
     
     # Démarrer le backend en arrière-plan
-    nohup python api_server.py > logs/backend.log 2>&1 &
+    nohup "$venv_python" api_server.py > logs/backend.log 2>&1 &
     local backend_pid=$!
     echo $backend_pid > "$BACKEND_PID_FILE"
     
@@ -184,7 +189,7 @@ start_mcp() {
     # Tester que le serveur MCP peut démarrer
     log_info "Test du serveur MCP..."
     cd "$PROJECT_DIR"
-    if python test_mcp_server.py; then
+    if "$MCP_SERVER_DIR/venv/bin/python" test_mcp_server.py; then
         log_success "Serveur MCP configuré et prêt"
         log_info "💡 Le serveur MCP s'active automatiquement quand Claude Desktop se connecte"
         log_info "📋 Configuration Claude Desktop: ~/.config/claude-desktop/config.json"

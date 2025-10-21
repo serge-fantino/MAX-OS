@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import logging
 
 from backend.config import Config
+from backend.database.schemas_with_refs import WeaviateSchemasWithRefs
 from backend.database.schemas import WeaviateSchemas
 from backend.database.reference_helpers import (
     get_task_references,
@@ -50,9 +51,8 @@ class WeaviateClient:
                 )
             logger.info("✅ Connexion à Weaviate établie")
             
-            # Créer les collections si elles n'existent pas
-            # Temporairement désactivé pour tester la connexion
-            # self._setup_collections()
+            # Initialiser le schéma si nécessaire
+            self._ensure_schema_exists()
             
         except Exception as e:
             logger.error(f"❌ Erreur de connexion à Weaviate: {e}")
@@ -1553,3 +1553,39 @@ class WeaviateClient:
             return True
         except Exception:
             return False
+    
+    def _ensure_schema_exists(self):
+        """Initialise le schéma Weaviate si les collections n'existent pas"""
+        try:
+            # Vérifier et créer les collections principales
+            # Ordre important : d'abord les collections de base, puis celles qui les référencent
+            collections_to_create = [
+                ("Project", WeaviateSchemasWithRefs.get_project_schema()),
+                ("Person", WeaviateSchemasWithRefs.get_person_schema()),
+                ("Location", WeaviateSchemasWithRefs.get_location_schema()),
+                ("Task", WeaviateSchemasWithRefs.get_task_schema()),
+                ("Event", WeaviateSchemasWithRefs.get_event_schema()),
+                ("Conversation", WeaviateSchemasWithRefs.get_conversation_schema()),
+                ("Mindmap", WeaviateSchemas.get_mindmap_schema())
+            ]
+            
+            for collection_name, schema in collections_to_create:
+                try:
+                    # Vérifier si la collection existe
+                    if self.client.collections.exists(collection_name):
+                        logger.info(f"✅ Collection {collection_name} existe déjà")
+                    else:
+                        # Créer la collection
+                        logger.info(f"🔧 Création de la collection {collection_name}...")
+                        self.client.collections.create_from_dict(schema)
+                        logger.info(f"✅ Collection {collection_name} créée avec succès")
+                except Exception as e:
+                    logger.warning(f"⚠️ Erreur lors de la création de {collection_name}: {e}")
+                    # Continuer avec les autres collections
+                    continue
+            
+            logger.info("✅ Schéma Weaviate initialisé")
+            
+        except Exception as e:
+            logger.error(f"❌ Erreur lors de l'initialisation du schéma: {e}")
+            # Ne pas faire échouer la connexion pour autant
